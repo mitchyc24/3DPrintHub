@@ -1,0 +1,213 @@
+# 3D Print Store — Design & Development Plan
+
+A walk-through 3D showroom where visitors browse 3D-printable items in natural settings,
+configure them, and order them; plus a back office for the print queue, shipping and orders.
+
+> **Starting point:** this repository currently contains only a one-line README
+> ("A docker container application to create and manage 3D files"). There is no existing
+> code to merge, so this plan treats 3DPrintHub as the home for the whole project and keeps
+> its original intent: a Dockerised application that manages 3D files — now with a store on top.
+
+## 1. Guiding decisions
+
+| Decision | Recommendation | Why |
+|---|---|---|
+| Build order | Catalog → back office + plain 2D shop → 3D showroom → auto-layout | You can take real orders before the 3D world exists, and the showroom is built against real items instead of placeholders. |
+| A 2D shop alongside the 3D world | Yes, permanently | Search engines, screen readers, old phones and impatient buyers all need ordinary product pages. The 3D world is the flagship experience, not the only door. |
+| Source of truth for items | This git repo (`catalog/`), one folder per item | Matches "as I add files to the repository"; every change is reviewable and triggers the pipeline. |
+| Where big files live | Git LFS to start; mirrored to object storage (S3-compatible) by CI | 3MF and GLB files bloat plain git. Object storage + CDN is what the site actually serves from. Move originals fully to object storage if LFS quota becomes a cost. |
+| Payments | Stripe Checkout (hosted page) + webhooks, Stripe Tax | Least PCI burden, least code. Prices are always recomputed on the server, never trusted from the browser. |
+| Shipping | A label aggregator (Shippo or EasyPost) | Live rates, label purchase and tracking from one API across carriers. |
+| One codebase | TypeScript monorepo, Docker Compose | One language for storefront, admin and API; a separate small container for mesh/slicer tooling. |
+
+## 2. Architecture
+
+```
+                ┌──────────────── web (Next.js) ────────────────┐
+ visitor ─────► │ /            3D showroom (React Three Fiber)  │
+                │ /shop/...    2D product pages (server-rendered)│
+ you ─────────► │ /admin/...   orders, print queue, shipping     │
+                │ /api/...     cart, checkout, Stripe webhooks   │
+                └───────┬───────────────────────┬───────────────┘
+                        │                       │
+                   Postgres               object storage + CDN
+              (orders, catalog index,     (3MF originals: private
+               jobs, layout)               GLB/thumbnails: public)
+                        ▲                       ▲
+                        │                       │
+                ┌───────┴───────────────────────┴───────────────┐
+                │ pipeline worker (Python + slicer CLI + Node)   │
+                │ validate → measure → slice-estimate → GLB →    │
+                │ thumbnail → publish → re-run layout            │
+                └────────────────────────────────────────────────┘
+                        ▲
+                 git push to catalog/  (CI trigger)
+```
+
+**Stack**
+
+- **web**: Next.js (App Router) + TypeScript; React Three Fiber + drei for the showroom; Drizzle or Prisma on Postgres; Auth.js for admin login.
+- **pipeline**: Python (`trimesh`, `lib3mf`) for geometry; PrusaSlicer/OrcaSlicer CLI for print-time and filament estimates; `gltf-transform` for Draco/Meshopt + KTX2 compression; headless Blender for thumbnails and decimation where needed.
+- **jobs**: Postgres-backed queue (`pg-boss`) — no Redis to run.
+- **storage**: MinIO in development; Cloudflare R2 or S3 in production (R2 has no egress fees, which matters for GLB downloads).
+- **deploy**: `docker compose` — `web`, `pipeline`, `postgres`, `minio`. Runs on a small VPS or a home server behind a tunnel.
+
+## 3. The catalog (first focus)
+
+```
+catalog/
+  materials.yaml              # PLA, PETG, ...: density, cost/g, colours, print profile
+  items/
+    desk-cable-clip/
+      item.yaml               # the manifest (below)
+      source/clip.3mf         # high-resolution original — never served publicly
+      display/clip.glb        # optional hand-made display model; generated if absent
+      photos/*.jpg            # optional real photos of the printed part
+```
+
+```yaml
+# item.yaml
+id: desk-cable-clip
+name: Desk Cable Clip
+description: Snap-on clip that keeps cables at the desk edge.
+category: desk                # drives which showroom room it lands in
+tags: [organisation, office]
+license: original             # original | commercial-licence (with proof attached)
+source: source/clip.3mf
+materials: [pla, petg]        # allowed; colours come from materials.yaml
+options:                      # customisations shown to the buyer
+  - id: size
+    type: choice
+    values: [{id: s, scale: 1.0}, {id: l, scale: 1.3}]
+  - id: label
+    type: text                # phase 6: engraved/embossed text
+    max_length: 12
+placement:
+  mount: surface              # floor | surface | wall | shelf | hanging
+  display_scale: 1.0
+  pin: null                   # optionally force a specific room/slot
+pricing:
+  override: null              # else computed from the formula
+```
+
+**Computed by the pipeline, not typed by hand:** bounding box, volume, weight per material,
+print time, filament length, supports needed, GLB size, thumbnail. These are written to a
+generated `item.lock.json` so changes show up in review.
+
+**Price formula** (configurable per store, overridable per item):
+
+```
+price = (grams × material_cost_per_g
+       + print_hours × machine_rate
+       + handling_fee) × (1 + margin)      → rounded to a tidy price
+```
+
+**Pipeline stages** (run in CI on every change under `catalog/`, and runnable locally):
+
+1. **Validate** — manifest schema, file present, mesh is watertight/printable, fits the build volume.
+2. **Measure** — volume, bounds, weight per material.
+3. **Slice-estimate** — run the slicer CLI per material profile for time and filament.
+4. **Display model** — convert to GLB, decimate to a triangle budget, apply material/colour presets, compress. Skipped if a hand-made GLB is supplied.
+5. **Thumbnail** — rendered turntable frame for the 2D shop and admin.
+6. **Publish** — upload to object storage under content-hashed names, upsert the catalog index in Postgres.
+7. **Layout** — re-run the placement solver (section 5).
+
+**Target for this phase:** 10–20 items across 3–4 categories, all passing the pipeline, with
+sensible computed prices. That is enough variety to design the showroom rooms around.
+
+## 4. Back office
+
+**Order lifecycle:** `paid → in production → packed → shipped → delivered` (+ `cancelled`, `refunded`).
+
+**Print queue** — each ordered unit becomes a print job carrying a frozen snapshot of the
+item version, options, material and colour (so later catalog edits never change an open order).
+
+- Job states: `queued → printing → post-processing → QC → done` / `failed → requeued`.
+- Views: by printer, and grouped by material + colour to minimise filament swaps.
+- Printers (name, build volume, loaded material) and filament stock (spools, grams remaining; low-stock warning; auto-hide colours that are out).
+- One-click download of the correct 3MF for the job. Direct printer integration (OctoPrint / Moonraker / Bambu) is a later add-on, not a launch requirement.
+- Lead-time estimate fed back to the storefront: queue depth × print hours → "ships in about N days".
+
+**Shipping** — package dimensions/weight from item data, rate quote at checkout, label
+purchase and packing slip in admin, tracking number emailed to the customer, status updated by carrier webhook.
+
+**Also:** customers and order history, refunds through Stripe, transactional email
+(order confirmed / shipped), sales and queue dashboard, audit log of status changes.
+
+**Stripe flow:** cart → server validates configuration and recomputes price → Checkout Session
+→ `checkout.session.completed` webhook (signature-verified, idempotent) creates the order and
+print jobs. No order is created from the browser redirect alone.
+
+## 5. The showroom and automatic layout
+
+**Structure** — the world is assembled from **room modules**: self-contained vignettes
+(study, kitchen, workshop, garden patio, kids' room...) each authored once as a GLB with named
+**slots**: empty markers such as `slot_surface_03` carrying a mount type and a maximum footprint.
+Rooms connect along a walkable path, IKEA-style, with shortcuts between sections.
+
+**Placement solver** (deterministic, runs at pipeline time, outputs `layout.json`):
+
+1. Keep every existing placement — items never move just because something new arrived.
+2. For each new item, choose the room matching its `category`, then the best free slot matching `mount` and footprint.
+3. If no slot fits, append a new instance of that category's room template to the path (or a generic "gallery" room with plinths and shelves for uncategorised items).
+4. Respect `pin` overrides from the manifest; flag anything unplaceable in the CI report.
+5. Retired items free their slot; a manual "re-flow" command compacts the world when wanted.
+
+The admin gets a layout view to drag an item to another slot (which writes a `pin`).
+
+**Interaction** — look at or tap an item → outline highlight → detail panel: name, price,
+weight, print time, lead time, material and colour pickers (the model re-tints live), size
+options, add to cart. A persistent cart and a "list view" button to the 2D shop.
+
+**Performance budget** — rooms stream in as you approach; compressed geometry and textures;
+instancing for repeated props; baked lighting in room modules; target under ~5 MB for first
+entry and 60 fps on a mid-range phone. Automatic fallback to the 2D shop when WebGL is weak
+or unavailable.
+
+**Controls** — click-to-move / teleport hotspots as the default (works on touch and for
+people who do not play games), with optional WASD free-walk on desktop.
+
+## 6. Phases
+
+| # | Phase | Delivers | Done when |
+|---|---|---|---|
+| 0 | Foundations | Monorepo, Docker Compose, Postgres, storage, CI, LFS | `docker compose up` gives a running empty app |
+| 1 | **Catalog & pipeline** | Manifest schema, materials file, pipeline stages 1–6, CLI to add an item | 10–20 items build cleanly with prices, weights, print times, GLBs, thumbnails |
+| 2 | Back office | Admin login, catalog browser, orders, print queue, printers, filament | A test order can be walked from paid to done |
+| 3 | 2D shop + payments | Product pages, configurator, cart, Stripe Checkout, tax, emails | Real card payment in Stripe test mode creates an order and jobs |
+| 4 | Shipping | Rates at checkout, labels, tracking, packing slips | Label printed and tracking emailed for a test order |
+| 5 | 3D showroom v1 | 2–3 hand-authored rooms, navigation, item interaction, shared cart | A visitor can walk in, configure and buy without touching the 2D shop |
+| 6 | Auto-layout | Slot solver, room templates, world growth, admin layout view | Adding an item to `catalog/` places it in the world with no manual step |
+| 7 | Launch & after | Policies, analytics, monitoring, backups; then text personalisation, parametric models, printer integration | Live with real payments |
+
+Phases 2–4 give a sellable store; 5–6 are the differentiator. Each phase is independently shippable.
+
+## 7. Risks and things to settle early
+
+- **Model rights.** Only list designs you created or hold a commercial licence for; most free model-site licences forbid selling prints. The manifest's `license` field makes this an explicit check.
+- **Print-time accuracy.** Slicer estimates vary by printer and profile. Calibrate against your own machines and add a buffer to lead times.
+- **3D art is the long pole.** Room modules need a consistent art style. Start with one polished room rather than five rough ones; consider licensed asset packs for props.
+- **Tax and consumer law.** Depends on where you sell from and to — Stripe Tax handles calculation, but registration, returns policy and product-safety rules (especially toys or food-contact items) are yours.
+- **Customisation scope.** Colour/material/size are cheap. Free-text and parametric geometry need server-side model regeneration and re-slicing per order — deliberately deferred to phase 7.
+
+## 8. Open questions
+
+1. Which country do you ship from, and which do you want to ship to? (Drives tax, carriers, currency.)
+2. Which printers and materials do you run? (Build volume, slicer profiles, colour range.)
+3. Are the items your own designs?
+4. Hosting preference: rented VPS, or a machine at home next to the printers?
+5. Do you have a 3D art style in mind for the rooms — realistic, stylised low-poly, miniature diorama?
+
+## 9. Name ideas
+
+Not yet checked for domain or trademark availability.
+
+| Name | Angle |
+|---|---|
+| **Layerhaus** | Layers (how prints are made) + a nod to the showroom-house idea. Recommended. |
+| **Plinth** | The stand an object is displayed on; short, gallery feel. |
+| **The Layer Room** | Says "showroom" plainly. |
+| **Spoolhaus** | Filament spool; friendlier, more maker-ish. |
+| **Printstead** | Homestead of printed things; suits home-goods items. |
+| **Strata & Co.** | Layers again, with a more premium tone. |
+| **Walkthrough Works** | Leads with the experience rather than the technology. |
