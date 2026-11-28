@@ -83,7 +83,7 @@ options:                      # customisations shown to the buyer
     type: choice
     values: [{id: s, scale: 1.0}, {id: l, scale: 1.3}]
   - id: label
-    type: text                # phase 6: engraved/embossed text
+    type: text                # phase 7: engraved/embossed text
     max_length: 12
 placement:
   mount: surface              # floor | surface | wall | shelf | hanging
