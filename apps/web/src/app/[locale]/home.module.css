@@ -1,0 +1,145 @@
+.hero {
+  padding-block: clamp(4rem, 13vw, 11rem) clamp(3rem, 8vw, 6rem);
+}
+
+.wordmark {
+  margin-top: clamp(1rem, 2.5vw, 2rem);
+  margin-left: -0.04em;
+  font-size: clamp(3.75rem, 19vw, 15rem);
+  font-weight: 400;
+  line-height: 0.88;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.amp {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.heroFoot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2rem;
+  margin-top: clamp(2.5rem, 6vw, 5rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.tagline {
+  max-width: 24em;
+  font-family: var(--font-serif);
+  font-size: clamp(1.375rem, 2.4vw, 2rem);
+  line-height: 1.25;
+}
+
+.statement,
+.showroom {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.statement {
+  padding-block: var(--section);
+}
+
+.statementTitle {
+  max-width: 14em;
+  font-size: clamp(2.25rem, 5vw, 4.25rem);
+}
+
+.prose {
+  display: grid;
+  gap: 1.1em;
+  max-width: 34rem;
+  margin-top: clamp(1.75rem, 4vw, 3rem);
+  font-size: var(--text-lg);
+  color: var(--ink-soft);
+}
+
+.facts {
+  display: grid;
+  gap: 0;
+  margin-top: clamp(2.5rem, 6vw, 4.5rem);
+  border-top: 1px solid var(--rule);
+}
+
+.facts > div {
+  display: grid;
+  gap: 0.3rem;
+  padding-block: 1.1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.facts dd {
+  font-family: var(--font-serif);
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+.featured {
+  padding-bottom: var(--section);
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: clamp(2rem, 5vw, 3.5rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.sectionTitle {
+  margin-top: 0.6rem;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+}
+
+.showroom {
+  padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  border-block: 1px solid var(--rule);
+}
+
+.showroomTitle {
+  font-size: clamp(1.875rem, 3.6vw, 3rem);
+}
+
+.showroomBody {
+  max-width: 34rem;
+  margin-top: 1.25rem;
+  color: var(--ink-soft);
+  font-size: var(--text-lg);
+}
+
+@media (min-width: 48rem) {
+  .heroFoot {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .statement,
+  .showroom {
+    grid-template-columns: minmax(10rem, 1fr) 3fr;
+    gap: 2.5rem;
+  }
+
+  .statement > :global(.label),
+  .showroom > :global(.label) {
+    padding-top: 0.9rem;
+  }
+
+  .facts {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.5rem;
+    border-top: 0;
+  }
+
+  .facts > div {
+    border-bottom: 0;
+    border-top: 1px solid var(--rule);
+  }
+}

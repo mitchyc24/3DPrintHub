@@ -1,0 +1,84 @@
+{
+  "Meta": {
+    "title": "Strata & Co. — Objets imprimés en 3D pour la maison",
+    "description": "Des objets soignés pour la maison, imprimés couche par couche sur commande à Gatineau, au Québec. Livraison partout au Canada."
+  },
+  "Nav": {
+    "skip": "Passer au contenu",
+    "home": "Strata & Co. — accueil",
+    "main": "Principale",
+    "collection": "Collection",
+    "language": "Langue",
+    "switchTo": "Switch to English"
+  },
+  "Home": {
+    "eyebrow": "Gatineau, Québec",
+    "tagline": "Des objets soignés pour la maison, imprimés couche par couche, sur commande.",
+    "cta": "Voir la collection",
+    "statementLabel": "Le nom",
+    "statementTitle": "Strata : des couches, posées l’une sur l’autre.",
+    "statementBody1": "Chaque pièce commence par un simple filet de matière, haut d’un cinquième de millimètre. Quelques milliers de passages plus tard, on a un vase, un bol, un petit objet pour le bureau.",
+    "statementBody2": "Rien ne dort en entrepôt. Chaque pièce est imprimée pour la personne qui l’a commandée, dans le matériau et la couleur de son choix, à notre atelier de Gatineau, au Québec.",
+    "facts": {
+      "madeLabel": "Fabrication",
+      "made": "Sur commande, une pièce à la fois",
+      "whereLabel": "Atelier",
+      "where": "Gatineau, Québec",
+      "shipLabel": "Livraison",
+      "ship": "Partout au Canada"
+    },
+    "featuredLabel": "Pièces choisies",
+    "featuredTitle": "Tirées de la collection",
+    "viewAll": "Voir toutes les pièces",
+    "showroomLabel": "En préparation",
+    "showroomTitle": "Une salle d’exposition à parcourir",
+    "showroomBody": "Nous préparons une salle d’exposition en 3D où chaque pièce pourra être vue en situation, à l’échelle, avant même d’être imprimée. D’ici son ouverture, la collection se découvre ici."
+  },
+  "Shop": {
+    "title": "La collection",
+    "metaDescription": "Découvrez toutes les pièces Strata & Co. : vases, bols et objets de bureau imprimés sur commande à Gatineau, au Québec.",
+    "intro": "Chaque pièce est imprimée sur commande, dans le matériau et la couleur de votre choix.",
+    "filterLabel": "Filtrer par catégorie",
+    "all": "Tout",
+    "count": "{count, plural, =0 {Aucune pièce} one {# pièce} other {# pièces}}",
+    "from": "À partir de {price}",
+    "empty": "Rien dans cette catégorie pour l’instant.",
+    "clear": "Voir toute la collection"
+  },
+  "Product": {
+    "back": "Collection",
+    "breadcrumb": "Fil d’Ariane",
+    "material": "Matériau",
+    "colour": "Couleur",
+    "price": "Prix",
+    "currencyNote": "En dollars canadiens, taxes et livraison en sus",
+    "specs": "Caractéristiques",
+    "weight": "Poids",
+    "printTime": "Temps d’impression",
+    "dimensions": "Dimensions",
+    "dimensionsHint": "L × P × H",
+    "unavailable": "Cette combinaison n’est pas offerte.",
+    "orderSoon": "Commandes bientôt offertes",
+    "orderNote": "La commande en ligne n’est pas encore ouverte. Les prix affichés donnent un aperçu de la collection.",
+    "estimateNote": "Le poids et le temps d’impression sont des estimations.",
+    "madeToOrder": "Imprimé sur commande à Gatineau, au Québec.",
+    "viewerLabel": "Vue 3D interactive : {name}",
+    "viewerHint": "Glissez pour faire pivoter",
+    "viewerKeys": "Utilisez les touches fléchées pour faire pivoter le modèle.",
+    "viewerLoading": "Chargement de la vue 3D",
+    "imageAlt": "{name}",
+    "noImage": "Image à venir"
+  },
+  "Footer": {
+    "location": "Gatineau, Québec",
+    "shipping": "Livraison partout au Canada",
+    "made": "Imprimé couche par couche, sur commande.",
+    "rights": "© {year} Strata & Co."
+  },
+  "NotFound": {
+    "label": "404",
+    "title": "Cette page est introuvable.",
+    "body": "La pièce ou la page que vous cherchez a peut-être été déplacée, ou n’a jamais existé.",
+    "cta": "Retour à la collection"
+  }
+}

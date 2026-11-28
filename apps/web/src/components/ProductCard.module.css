@@ -1,0 +1,76 @@
+.card {
+  min-width: 0;
+}
+
+.link {
+  display: block;
+}
+
+.link:focus-visible {
+  outline-offset: 6px;
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--paper-deep);
+}
+
+.media > * {
+  transition: transform 0.9s var(--ease);
+}
+
+.link:hover .media > * {
+  transform: scale(1.03);
+}
+
+.text {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1rem;
+}
+
+.category {
+  margin-bottom: 0.3rem;
+}
+
+.name {
+  font-size: 1.5rem;
+  line-height: 1.15;
+  transition: color 0.25s var(--ease);
+}
+
+.link:hover .name {
+  color: var(--accent);
+}
+
+.price {
+  flex-shrink: 0;
+  padding-bottom: 0.15rem;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3rem 1.5rem;
+}
+
+@media (min-width: 34rem) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 64rem) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4.5rem 2.5rem;
+  }
+}

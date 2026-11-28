@@ -1,0 +1,61 @@
+.viewer {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  max-height: calc(100vh - 3rem);
+  width: 100%;
+  overflow: hidden;
+  background: var(--paper-deep);
+}
+
+.still,
+.stage {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.6s var(--ease);
+}
+
+.still[data-hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stage {
+  opacity: 0;
+}
+
+.stage[data-ready] {
+  opacity: 1;
+}
+
+.canvasWrap {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+}
+
+.canvasWrap:active {
+  cursor: grabbing;
+}
+
+.canvasWrap:focus-visible {
+  outline-offset: -4px;
+}
+
+/* Let the page scroll vertically on touch screens; horizontal drags rotate the model. */
+.canvasWrap canvas {
+  touch-action: pan-y !important;
+}
+
+.caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1.1rem;
+  text-align: center;
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  pointer-events: none;
+}

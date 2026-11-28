@@ -1,0 +1,634 @@
+{
+  "version": 1,
+  "currency": "CAD",
+  "categories": [
+    {
+      "id": "living",
+      "name": {
+        "en": "Living",
+        "fr": "Séjour"
+      }
+    },
+    {
+      "id": "desk",
+      "name": {
+        "en": "Desk",
+        "fr": "Bureau"
+      }
+    },
+    {
+      "id": "table",
+      "name": {
+        "en": "Table",
+        "fr": "Table"
+      }
+    }
+  ],
+  "materials": [
+    {
+      "id": "pla",
+      "name": {
+        "en": "Matte PLA",
+        "fr": "PLA mat"
+      },
+      "description": {
+        "en": "Plant-based, with a soft matte surface. Best for decorative pieces kept indoors.",
+        "fr": "D'origine végétale, au fini mat et doux. Idéal pour les objets décoratifs d'intérieur."
+      },
+      "colours": [
+        {
+          "id": "chalk",
+          "name": {
+            "en": "Chalk",
+            "fr": "Craie"
+          },
+          "hex": "#ECE8E1"
+        },
+        {
+          "id": "sand",
+          "name": {
+            "en": "Sand",
+            "fr": "Sable"
+          },
+          "hex": "#CBB79C"
+        },
+        {
+          "id": "clay",
+          "name": {
+            "en": "Clay",
+            "fr": "Argile"
+          },
+          "hex": "#A8644A"
+        },
+        {
+          "id": "moss",
+          "name": {
+            "en": "Moss",
+            "fr": "Mousse"
+          },
+          "hex": "#5F6B4E"
+        },
+        {
+          "id": "charcoal",
+          "name": {
+            "en": "Charcoal",
+            "fr": "Charbon"
+          },
+          "hex": "#2F2F31"
+        }
+      ]
+    },
+    {
+      "id": "petg",
+      "name": {
+        "en": "PETG",
+        "fr": "PETG"
+      },
+      "description": {
+        "en": "Tougher and water-resistant, with a gentle sheen. Suited to pieces that get handled or wet.",
+        "fr": "Plus résistant et étanche, légèrement satiné. Convient aux objets manipulés ou exposés à l'eau."
+      },
+      "colours": [
+        {
+          "id": "chalk",
+          "name": {
+            "en": "Chalk",
+            "fr": "Craie"
+          },
+          "hex": "#E9E7E2"
+        },
+        {
+          "id": "smoke",
+          "name": {
+            "en": "Smoke",
+            "fr": "Fumée"
+          },
+          "hex": "#6E7175"
+        },
+        {
+          "id": "charcoal",
+          "name": {
+            "en": "Charcoal",
+            "fr": "Charbon"
+          },
+          "hex": "#2B2B2D"
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "facet-vase",
+      "name": {
+        "en": "Facet Vase",
+        "fr": "Vase Facette"
+      },
+      "description": {
+        "en": "A faceted vase whose planes catch the light differently through the day. For dried stems, or fresh ones in PETG.",
+        "fr": "Un vase à facettes dont les plans accrochent la lumière au fil de la journée. Pour les tiges séchées, ou fraîches en PETG."
+      },
+      "category": "living",
+      "tags": [
+        "vase"
+      ],
+      "model": {
+        "url": "assets/facet-vase/model.00000000.glb",
+        "bytes": 180000,
+        "triangles": 12000
+      },
+      "thumbnail": {
+        "url": "assets/facet-vase/thumb.00000000.webp",
+        "width": 800,
+        "height": 800
+      },
+      "materials": [
+        "pla",
+        "petg"
+      ],
+      "options": [
+        {
+          "id": "size",
+          "type": "choice",
+          "name": {
+            "en": "Size",
+            "fr": "Format"
+          },
+          "values": [
+            {
+              "id": "s",
+              "name": {
+                "en": "Small",
+                "fr": "Petit"
+              },
+              "scale": 1
+            },
+            {
+              "id": "l",
+              "name": {
+                "en": "Large",
+                "fr": "Grand"
+              },
+              "scale": 1.5
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "material": "pla",
+          "options": {
+            "size": "s"
+          },
+          "price_cents": 2300,
+          "weight_g": 85.2,
+          "print_minutes": 212,
+          "dimensions_mm": {
+            "x": 90,
+            "y": 90,
+            "z": 160
+          }
+        },
+        {
+          "material": "pla",
+          "options": {
+            "size": "l"
+          },
+          "price_cents": 4700,
+          "weight_g": 287.6,
+          "print_minutes": 561,
+          "dimensions_mm": {
+            "x": 135,
+            "y": 135,
+            "z": 240
+          }
+        },
+        {
+          "material": "petg",
+          "options": {
+            "size": "s"
+          },
+          "price_cents": 2600,
+          "weight_g": 87.8,
+          "print_minutes": 212,
+          "dimensions_mm": {
+            "x": 90,
+            "y": 90,
+            "z": 160
+          }
+        },
+        {
+          "material": "petg",
+          "options": {
+            "size": "l"
+          },
+          "price_cents": 5500,
+          "weight_g": 296.2,
+          "print_minutes": 561,
+          "dimensions_mm": {
+            "x": 135,
+            "y": 135,
+            "z": 240
+          }
+        }
+      ],
+      "from_price_cents": 2300,
+      "placement": {
+        "mount": "surface"
+      }
+    },
+    {
+      "id": "ripple-bowl",
+      "name": {
+        "en": "Ripple Bowl",
+        "fr": "Bol Onde"
+      },
+      "description": {
+        "en": "A shallow catch-all with a rippled wall, for keys, coins and whatever lands by the door.",
+        "fr": "Un vide-poche peu profond à la paroi ondulée, pour les clés, la monnaie et tout ce qui se dépose près de l'entrée."
+      },
+      "category": "living",
+      "tags": [
+        "bowl",
+        "tray"
+      ],
+      "model": {
+        "url": "assets/ripple-bowl/model.00000000.glb",
+        "bytes": 180000,
+        "triangles": 12000
+      },
+      "thumbnail": {
+        "url": "assets/ripple-bowl/thumb.00000000.webp",
+        "width": 800,
+        "height": 800
+      },
+      "materials": [
+        "pla",
+        "petg"
+      ],
+      "options": [
+        {
+          "id": "size",
+          "type": "choice",
+          "name": {
+            "en": "Size",
+            "fr": "Format"
+          },
+          "values": [
+            {
+              "id": "s",
+              "name": {
+                "en": "Small",
+                "fr": "Petit"
+              },
+              "scale": 1
+            },
+            {
+              "id": "m",
+              "name": {
+                "en": "Medium",
+                "fr": "Moyen"
+              },
+              "scale": 1.25
+            },
+            {
+              "id": "l",
+              "name": {
+                "en": "Large",
+                "fr": "Grand"
+              },
+              "scale": 1.5
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "material": "pla",
+          "options": {
+            "size": "s"
+          },
+          "price_cents": 2000,
+          "weight_g": 64,
+          "print_minutes": 165,
+          "dimensions_mm": {
+            "x": 140,
+            "y": 140,
+            "z": 45
+          }
+        },
+        {
+          "material": "pla",
+          "options": {
+            "size": "m"
+          },
+          "price_cents": 2800,
+          "weight_g": 125,
+          "print_minutes": 282,
+          "dimensions_mm": {
+            "x": 175,
+            "y": 175,
+            "z": 56
+          }
+        },
+        {
+          "material": "pla",
+          "options": {
+            "size": "l"
+          },
+          "price_cents": 3900,
+          "weight_g": 216,
+          "print_minutes": 437,
+          "dimensions_mm": {
+            "x": 210,
+            "y": 210,
+            "z": 68
+          }
+        },
+        {
+          "material": "petg",
+          "options": {
+            "size": "s"
+          },
+          "price_cents": 2300,
+          "weight_g": 65.9,
+          "print_minutes": 165,
+          "dimensions_mm": {
+            "x": 140,
+            "y": 140,
+            "z": 45
+          }
+        },
+        {
+          "material": "petg",
+          "options": {
+            "size": "m"
+          },
+          "price_cents": 3200,
+          "weight_g": 128.8,
+          "print_minutes": 282,
+          "dimensions_mm": {
+            "x": 175,
+            "y": 175,
+            "z": 56
+          }
+        },
+        {
+          "material": "petg",
+          "options": {
+            "size": "l"
+          },
+          "price_cents": 4500,
+          "weight_g": 222.5,
+          "print_minutes": 437,
+          "dimensions_mm": {
+            "x": 210,
+            "y": 210,
+            "z": 68
+          }
+        }
+      ],
+      "from_price_cents": 2000,
+      "placement": {
+        "mount": "surface"
+      }
+    },
+    {
+      "id": "ridge-planter",
+      "name": {
+        "en": "Ridge Planter",
+        "fr": "Cache-pot Crête"
+      },
+      "description": {
+        "en": "A ribbed planter sized for small succulents and herbs. Use with a nursery pot inside.",
+        "fr": "Un cache-pot nervuré, pensé pour les petites succulentes et les fines herbes. À utiliser avec un pot de culture."
+      },
+      "category": "living",
+      "tags": [
+        "planter"
+      ],
+      "model": {
+        "url": "assets/ridge-planter/model.00000000.glb",
+        "bytes": 180000,
+        "triangles": 12000
+      },
+      "thumbnail": {
+        "url": "assets/ridge-planter/thumb.00000000.webp",
+        "width": 800,
+        "height": 800
+      },
+      "materials": [
+        "petg"
+      ],
+      "options": [
+        {
+          "id": "size",
+          "type": "choice",
+          "name": {
+            "en": "Size",
+            "fr": "Format"
+          },
+          "values": [
+            {
+              "id": "s",
+              "name": {
+                "en": "Small",
+                "fr": "Petit"
+              },
+              "scale": 1
+            },
+            {
+              "id": "m",
+              "name": {
+                "en": "Medium",
+                "fr": "Moyen"
+              },
+              "scale": 1.25
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "material": "petg",
+          "options": {
+            "size": "s"
+          },
+          "price_cents": 3000,
+          "weight_g": 113.3,
+          "print_minutes": 260,
+          "dimensions_mm": {
+            "x": 110,
+            "y": 110,
+            "z": 100
+          }
+        },
+        {
+          "material": "petg",
+          "options": {
+            "size": "m"
+          },
+          "price_cents": 4500,
+          "weight_g": 221.3,
+          "print_minutes": 444,
+          "dimensions_mm": {
+            "x": 138,
+            "y": 138,
+            "z": 125
+          }
+        }
+      ],
+      "from_price_cents": 3000,
+      "placement": {
+        "mount": "surface"
+      }
+    },
+    {
+      "id": "arc-pen-rest",
+      "name": {
+        "en": "Arc Pen Rest",
+        "fr": "Repose-stylo Arc"
+      },
+      "description": {
+        "en": "A low arc that keeps one good pen within reach and off the desk.",
+        "fr": "Un arc bas qui garde un bon stylo à portée de main, sans qu'il roule sur le bureau."
+      },
+      "category": "desk",
+      "tags": [
+        "pen",
+        "desk"
+      ],
+      "model": {
+        "url": "assets/arc-pen-rest/model.00000000.glb",
+        "bytes": 180000,
+        "triangles": 12000
+      },
+      "thumbnail": {
+        "url": "assets/arc-pen-rest/thumb.00000000.webp",
+        "width": 800,
+        "height": 800
+      },
+      "materials": [
+        "pla"
+      ],
+      "options": [],
+      "variants": [
+        {
+          "material": "pla",
+          "options": {},
+          "price_cents": 1800,
+          "weight_g": 22,
+          "print_minutes": 48,
+          "dimensions_mm": {
+            "x": 120,
+            "y": 30,
+            "z": 18
+          }
+        }
+      ],
+      "from_price_cents": 1800,
+      "placement": {
+        "mount": "surface"
+      }
+    },
+    {
+      "id": "fold-phone-stand",
+      "name": {
+        "en": "Fold Phone Stand",
+        "fr": "Support Pli"
+      },
+      "description": {
+        "en": "A single folded plane that holds a phone upright at a comfortable reading angle.",
+        "fr": "Un seul plan plié qui tient le téléphone bien droit, à un angle confortable pour la lecture."
+      },
+      "category": "desk",
+      "tags": [
+        "stand",
+        "phone"
+      ],
+      "model": {
+        "url": "assets/fold-phone-stand/model.00000000.glb",
+        "bytes": 180000,
+        "triangles": 12000
+      },
+      "thumbnail": {
+        "url": "assets/fold-phone-stand/thumb.00000000.webp",
+        "width": 800,
+        "height": 800
+      },
+      "materials": [
+        "pla",
+        "petg"
+      ],
+      "options": [],
+      "variants": [
+        {
+          "material": "pla",
+          "options": {},
+          "price_cents": 1800,
+          "weight_g": 48,
+          "print_minutes": 118,
+          "dimensions_mm": {
+            "x": 80,
+            "y": 95,
+            "z": 105
+          }
+        },
+        {
+          "material": "petg",
+          "options": {},
+          "price_cents": 2000,
+          "weight_g": 49.4,
+          "print_minutes": 118,
+          "dimensions_mm": {
+            "x": 80,
+            "y": 95,
+            "z": 105
+          }
+        }
+      ],
+      "from_price_cents": 1800,
+      "placement": {
+        "mount": "surface"
+      }
+    },
+    {
+      "id": "strata-coasters",
+      "name": {
+        "en": "Strata Coasters, set of four",
+        "fr": "Sous-verres Strata, ensemble de quatre"
+      },
+      "description": {
+        "en": "Four coasters with a fine concentric texture that shows off every layer.",
+        "fr": "Quatre sous-verres à la fine texture concentrique qui met chaque couche en valeur."
+      },
+      "category": "table",
+      "tags": [
+        "coaster"
+      ],
+      "model": null,
+      "thumbnail": null,
+      "materials": [
+        "petg"
+      ],
+      "options": [],
+      "variants": [
+        {
+          "material": "petg",
+          "options": {},
+          "price_cents": 2300,
+          "weight_g": 74.2,
+          "print_minutes": 150,
+          "dimensions_mm": {
+            "x": 95,
+            "y": 95,
+            "z": 5
+          }
+        }
+      ],
+      "from_price_cents": 2300,
+      "placement": {
+        "mount": "surface"
+      }
+    }
+  ]
+}

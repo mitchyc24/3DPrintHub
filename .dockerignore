@@ -4,6 +4,10 @@
 **/.venv
 **/__pycache__
 **/.pytest_cache
+**/*.tsbuildinfo
 apps/web/public/catalog
+docs
 .env
 .env.*
+build/*
+!build/catalog

@@ -16,8 +16,6 @@ jobs:
       contents: write   # lets the main-branch run commit refreshed item.lock.json files
     steps:
       - uses: actions/checkout@v4
-        with:
-          lfs: true
 
       - name: Install PrusaSlicer
         run: |

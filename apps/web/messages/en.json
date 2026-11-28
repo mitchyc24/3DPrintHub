@@ -1,0 +1,84 @@
+{
+  "Meta": {
+    "title": "Strata & Co. — 3D-printed objects for the home",
+    "description": "Considered objects for the home, printed layer by layer to order in Gatineau, Quebec. Ships within Canada."
+  },
+  "Nav": {
+    "skip": "Skip to content",
+    "home": "Strata & Co. — home",
+    "main": "Main",
+    "collection": "Collection",
+    "language": "Language",
+    "switchTo": "Passer au français"
+  },
+  "Home": {
+    "eyebrow": "Gatineau, Québec",
+    "tagline": "Considered objects for the home, printed layer by layer, to order.",
+    "cta": "View the collection",
+    "statementLabel": "The name",
+    "statementTitle": "Strata: layers, one laid upon another.",
+    "statementBody1": "Every piece begins as a single line of material, a fifth of a millimetre high. Thousands of those lines later, there is a vase, a bowl, a small thing for the desk.",
+    "statementBody2": "Nothing waits in a warehouse. Each piece is printed for the person who ordered it, in the material and colour they chose, in our workshop in Gatineau, Quebec.",
+    "facts": {
+      "madeLabel": "Made",
+      "made": "To order, one at a time",
+      "whereLabel": "Where",
+      "where": "Gatineau, Québec",
+      "shipLabel": "Shipping",
+      "ship": "Anywhere in Canada"
+    },
+    "featuredLabel": "Selected pieces",
+    "featuredTitle": "From the collection",
+    "viewAll": "View all pieces",
+    "showroomLabel": "In development",
+    "showroomTitle": "A showroom you can walk through",
+    "showroomBody": "We are building a 3D showroom where every piece can be seen in place, at scale, before it is printed. Until it opens, the collection is here to browse."
+  },
+  "Shop": {
+    "title": "The collection",
+    "metaDescription": "Browse every Strata & Co. piece: vases, bowls and desk objects printed to order in Gatineau, Quebec.",
+    "intro": "Every piece is printed to order in your choice of material and colour.",
+    "filterLabel": "Filter by category",
+    "all": "All",
+    "count": "{count, plural, =0 {No pieces} one {# piece} other {# pieces}}",
+    "from": "From {price}",
+    "empty": "Nothing in this category yet.",
+    "clear": "View the whole collection"
+  },
+  "Product": {
+    "back": "Collection",
+    "breadcrumb": "Breadcrumb",
+    "material": "Material",
+    "colour": "Colour",
+    "price": "Price",
+    "currencyNote": "CAD, before taxes and shipping",
+    "specs": "Specifications",
+    "weight": "Weight",
+    "printTime": "Print time",
+    "dimensions": "Dimensions",
+    "dimensionsHint": "W × D × H",
+    "unavailable": "This combination is not available.",
+    "orderSoon": "Ordering opens soon",
+    "orderNote": "Online ordering is not open yet. Prices shown are a preview of the collection.",
+    "estimateNote": "Weight and print time are estimates.",
+    "madeToOrder": "Printed to order in Gatineau, Québec.",
+    "viewerLabel": "Interactive 3D view of {name}",
+    "viewerHint": "Drag to rotate",
+    "viewerKeys": "Use the arrow keys to rotate the model.",
+    "viewerLoading": "Loading 3D view",
+    "imageAlt": "{name}",
+    "noImage": "Image to come"
+  },
+  "Footer": {
+    "location": "Gatineau, Québec",
+    "shipping": "Ships within Canada",
+    "made": "Printed layer by layer, to order.",
+    "rights": "© {year} Strata & Co."
+  },
+  "NotFound": {
+    "label": "404",
+    "title": "This page isn't here.",
+    "body": "The piece or page you are looking for may have moved, or never existed.",
+    "cta": "Back to the collection"
+  }
+}
