@@ -1,0 +1,37 @@
+# Store-wide settings used by the catalog pipeline.
+# Values marked PLACEHOLDER are reasonable defaults — replace them with your real numbers.
+
+currency: CAD
+
+pricing:
+  machine_rate_per_hour: 1.50   # PLACEHOLDER: printer wear + electricity, per print hour
+  handling_fee: 6.00            # PLACEHOLDER: finishing, QC and packing, per piece
+  margin: 0.60                  # PLACEHOLDER: added on top of cost (0.60 = +60%)
+  minimum_price: 18.00
+  round_up_to: 1.00             # prices are rounded up to a multiple of this
+
+printer:                        # PLACEHOLDER: your printer
+  name: Generic 220 x 220 x 250
+  build_volume_mm: { x: 220, y: 220, z: 250 }
+  nozzle_mm: 0.4
+
+print:                          # defaults; an item can override these under `print:`
+  layer_height_mm: 0.2
+  perimeters: 3
+  infill_percent: 15
+  supports: false
+
+# Optional: a PrusaSlicer config exported from your own setup (File > Export > Export Config),
+# relative to this file. When set, time estimates follow your real speeds and limits.
+slicer_profile: null
+
+display:
+  max_triangles: 60000          # storefront models are simplified down to this
+
+categories:
+  - id: living
+    name: { en: Living, fr: Séjour }
+  - id: desk
+    name: { en: Desk, fr: Bureau }
+  - id: table
+    name: { en: Table, fr: Table }

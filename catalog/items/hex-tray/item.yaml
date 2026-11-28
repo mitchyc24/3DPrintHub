@@ -1,0 +1,15 @@
+id: hex-tray
+status: active
+name:
+  en: Hex Tray
+  fr: Vide-poche Hexa
+description:
+  en: A shallow six-sided catch-all with gently flared walls, for keys, pens and the small things a desk collects.
+  fr: Un vide-poche hexagonal peu profond aux parois légèrement évasées, pour les clés, les stylos et tout ce qu'un bureau accumule.
+category: desk
+tags: [tray, organisation]
+license: original
+source: source/hex-tray.3mf
+materials: [pla, petg]
+placement:
+  mount: surface

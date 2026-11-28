@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  catalog:
+    name: Catalog pipeline
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write   # lets the main-branch run commit refreshed item.lock.json files
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Install PrusaSlicer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends prusa-slicer
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install Node tools and browser
+        run: |
+          pnpm install --frozen-lockfile --filter @strata/render
+          pnpm --filter @strata/render exec playwright install --with-deps chromium
+
+      - name: Install Python package
+        working-directory: pipeline
+        run: uv sync --frozen
+
+      - name: Lint and test
+        working-directory: pipeline
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run pytest -q
+
+      - name: Build catalog
+        working-directory: pipeline
+        run: uv run strata build --require-slicer --summary "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: catalog
+          path: build/catalog
+          if-no-files-found: error
+
+      - name: Commit refreshed figures
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git add 'catalog/items/*/item.lock.json'
+          if git diff --cached --quiet; then
+            echo "Recorded figures are up to date."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Refresh catalog figures"
+            git push
+          fi
+
+  web:
+    name: Storefront
+    needs: catalog
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: catalog
+          path: build/catalog
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm build
+      - name: Build container image
+        run: docker build -f apps/web/Dockerfile -t strata-web .

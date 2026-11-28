@@ -5,8 +5,11 @@ configure them, and order them; plus a back office for the print queue, shipping
 
 > **Settled so far:** the store is **Strata & Co.**, with a premium feel. This repository is
 > the home for the whole project. Shipping is within Canada only, from Gatineau, QC, priced in
-> CAD. The store will have both a 3D showroom and a 2D shop. First hosting target is a
-> Raspberry Pi 4 at home behind a Cloudflare Tunnel (section 7).
+> CAD. The store will have both a 3D showroom and a 2D shop. Hosting is rented cloud
+> (section 7). The storefront detects the visitor's language, defaults to English, and has an
+> EN/FR toggle.
+>
+> **Progress:** phases 0 and 1 are built — see the README for what exists.
 
 ## 1. Guiding decisions
 
@@ -15,10 +18,10 @@ configure them, and order them; plus a back office for the print queue, shipping
 | Build order | Catalog → back office + 2D shop → 3D showroom → auto-layout | Early revenue is not the goal; the order is about dependencies. The showroom needs the cart, checkout and catalog underneath it, and is better designed around real items than placeholders. |
 | A 2D shop alongside the 3D world | Yes, permanently | Search engines, screen readers, old phones and impatient buyers all need ordinary product pages. The 3D world is the flagship experience, not the only door. |
 | Source of truth for items | This git repo (`catalog/`), one folder per item | Matches "as I add files to the repository"; every change is reviewable and triggers the pipeline. |
-| Where big files live | Git LFS to start; mirrored to object storage (S3-compatible) by CI | 3MF and GLB files bloat plain git. Object storage + CDN is what the site actually serves from. Move originals fully to object storage if LFS quota becomes a cost. |
+| Where big files live | Plain git while the catalog is small, Git LFS once it grows; mirrored to object storage (S3-compatible) by CI | 3MF and GLB files bloat plain git. Object storage + CDN is what the site actually serves from. Move originals fully to object storage if LFS quota becomes a cost. |
 | Payments | Stripe Checkout (hosted page) + webhooks, Stripe Tax, CAD only | Least PCI burden, least code. Prices are always recomputed on the server, never trusted from the browser. |
 | Shipping | Canada only, through a label aggregator that covers Canada Post (Shippo or EasyPost; compare rates with Canadian resellers before committing) | Live rates, label purchase and tracking from one API. Checkout refuses non-Canadian addresses. |
-| Languages | English and French from day one | A Quebec-based business is generally expected to offer its commercial website in French. All text goes through translation files, including item names and descriptions in the manifest. |
+| Languages | English and French from day one; the visitor's browser preference is detected, English is the default, and a toggle switches at any time | A Quebec-based business is generally expected to offer its commercial website in French. All text goes through translation files, including item names and descriptions in the manifest. |
 | One codebase | TypeScript monorepo, Docker Compose | One language for storefront, admin and API; a separate small container for mesh/slicer tooling. |
 
 ## 2. Architecture
@@ -51,7 +54,7 @@ configure them, and order them; plus a back office for the print queue, shipping
 - **pipeline**: Python (`trimesh`, `lib3mf`) for geometry; PrusaSlicer/OrcaSlicer CLI for print-time and filament estimates; `gltf-transform` for Draco/Meshopt + KTX2 compression; headless Blender for thumbnails and decimation where needed.
 - **jobs**: Postgres-backed queue (`pg-boss`) — no Redis to run.
 - **storage**: MinIO in development; Cloudflare R2 or S3 in production (R2 has no egress fees, which matters for GLB downloads).
-- **deploy**: `docker compose` — `web`, `postgres`, `cloudflared` on the Pi; images built for both arm64 and amd64 so the same stack moves to a rented server unchanged. The pipeline runs in GitHub Actions, not on the Pi (section 7).
+- **deploy**: `docker compose` on a small rented server (section 7). The pipeline runs in GitHub Actions.
 
 ## 3. The catalog (first focus)
 
@@ -174,45 +177,32 @@ people who do not play games), with optional WASD free-walk on desktop.
 
 | # | Phase | Delivers | Done when |
 |---|---|---|---|
-| 0 | Foundations | Monorepo, Docker Compose (arm64 + amd64), Postgres, storage, CI, LFS, EN/FR text scaffolding | `docker compose up` gives a running empty app |
-| 1 | **Catalog & pipeline** | Manifest schema, materials file, pipeline stages 1–6, CLI to add an item | 10–20 items build cleanly with prices, weights, print times, GLBs, thumbnails |
-| 2 | Back office | Admin login, catalog browser, orders, print queue, printers, filament | A test order can be walked from paid to done |
+| 0 | Foundations ✅ | Monorepo, Docker Compose, CI, LFS, bilingual storefront shell | `docker compose up` gives a running app |
+| 1 | **Catalog & pipeline** ✅ (tooling) | Manifest schema, materials file, pipeline stages 1–5, CLI to add an item | 10–20 items build cleanly with prices, weights, print times, GLBs, thumbnails |
+| 2 | Back office | Postgres, object storage publishing, admin login, catalog browser, orders, print queue, printers, filament | A test order can be walked from paid to done |
 | 3 | 2D shop + payments | Product pages, configurator, cart, Stripe Checkout, tax, emails | Real card payment in Stripe test mode creates an order and jobs |
 | 4 | Shipping | Rates at checkout, labels, tracking, packing slips | Label printed and tracking emailed for a test order |
 | 5 | 3D showroom v1 | 2–3 hand-authored rooms, navigation, item interaction, shared cart | A visitor can walk in, configure and buy without touching the 2D shop |
 | 6 | Auto-layout | Slot solver, room templates, world growth, admin layout view | Adding an item to `catalog/` places it in the world with no manual step |
-| 7 | Launch & after | Pi + Cloudflare Tunnel deployment, policies, analytics, monitoring, backups; then text personalisation, parametric models, printer integration | Live with real payments |
+| 7 | Launch & after | Server deployment, policies, analytics, monitoring, backups; then text personalisation, parametric models, printer integration | Live with real payments |
 
 Phases 2–4 build the commerce backbone the showroom depends on; 5–6 are the differentiator. Public launch can wait until phase 5 or 6.
 
 ## 7. Hosting
 
-**Recommended: the Raspberry Pi 4 at home, reached only through a Cloudflare Tunnel.**
+**Rented cloud hosting** — the store does not run on home hardware.
 
-The tunnel is a small program on the Pi that dials *out* to Cloudflare. Visitors connect to
-Cloudflare, which passes requests down that connection. This means:
-
-- no ports opened on your router, and nothing listening on your home IP;
-- your home IP address never appears in DNS — the domain points at Cloudflare;
-- Cloudflare's firewall, rate limiting and DDoS protection sit in front for free;
-- `/admin` can be put behind Cloudflare Access, so the login page is not even reachable by strangers;
-- Stripe and carrier webhooks arrive through the same tunnel.
-
-To keep the Pi's job small and safe:
-
-- **Heavy work stays off the Pi.** The pipeline (slicing, mesh conversion, thumbnails) runs in GitHub Actions; the Pi only serves the site and database.
-- **Model files stay off your home connection.** GLBs and images are served from object storage (Cloudflare R2), so home upload speed does not limit visitors.
-- **Boot from an SSD, not an SD card** — a database wears SD cards out. A 4 GB or 8 GB Pi is needed.
-- **Isolate it** on a guest network or VLAN if your router allows, so a compromise cannot reach other devices.
-- **Back up nightly** — an encrypted database dump to R2, with a tested restore.
-
-What the tunnel does not solve: a power cut or internet outage at home takes the store down.
-For a new store that is acceptable; if it stops being acceptable, the same Docker Compose stack
-moves to a rented server in an afternoon. A small VPS costs roughly CA$6–10 a month, and OVH
-has a data centre in Beauharnois, QC, if keeping data in Canada matters.
-
-A side benefit of the Pi: it sits on the same network as the printers, which makes direct
-printer integration easier later.
+- **Server:** one small VPS running the Docker Compose stack (roughly CA$6–10 a month). OVH's
+  Beauharnois, QC data centre keeps data in Canada; DigitalOcean (Toronto) is an alternative.
+- **Front door:** Cloudflare for DNS, TLS, caching, firewall and rate limiting, with `/admin`
+  behind Cloudflare Access.
+- **Files:** Cloudflare R2 for models and images (no egress fees). Until it is set up, the
+  storefront image carries the catalog assets itself.
+- **Database:** Postgres on the same server to begin with, with a nightly encrypted dump to R2
+  and a tested restore.
+- **Heavy work:** the pipeline runs in GitHub Actions, never on the server.
+- **Deploys:** CI builds images; the server pulls and restarts. Set up in phase 7, or earlier
+  if a preview site is wanted.
 
 ## 8. Brand direction — Strata & Co.
 
@@ -230,12 +220,10 @@ printer integration easier later.
 - **3D art is the long pole.** Room modules need a consistent art style. Start with one polished room rather than five rough ones; consider licensed asset packs for props.
 - **Tax.** GST and QST registration becomes mandatory once sales pass the small-supplier threshold (CA$30,000 over four quarters); below it, it is optional. Once registered, the rate charged depends on the buyer's province — Stripe Tax calculates this. Confirm specifics with Revenu Québec or an accountant.
 - **French-language and consumer rules.** Verify the French-language obligations for a Quebec online business, and Quebec's consumer-protection rules for distance sales (refunds, delivery dates). Product-safety rules apply to toys and food-contact items.
-- **Home hosting.** Outages at home are store outages; see section 7 for the exit route.
 - **Customisation scope.** Colour/material/size are cheap. Free-text and parametric geometry need server-side model regeneration and re-slicing per order — deliberately deferred to phase 7.
 
 ## 10. Open questions
 
 1. Which printers and materials do you run? (Build volume, slicer profiles, colour range.)
 2. Are the items your own designs?
-3. Which Pi 4 do you have — 2, 4 or 8 GB — and is an SSD available for it?
-4. Do you already own a domain for Strata & Co.? (Not yet checked for domain or trademark availability.)
+3. Do you already own a domain for Strata & Co.? (Not yet checked for domain or trademark availability.)

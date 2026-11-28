@@ -1,0 +1,22 @@
+id: facet-vase
+status: active
+name:
+  en: Facet Vase
+  fr: Vase Facette
+description:
+  en: Eight facets that turn slowly as they rise, catching the light differently from every side. For dried stems and branches.
+  fr: Huit facettes qui pivotent doucement en s'élevant et accrochent la lumière différemment sous chaque angle. Pour tiges et branches séchées.
+category: living
+tags: [vase, decor]
+license: original
+source: source/facet-vase.3mf
+materials: [pla, petg]
+options:
+  - id: size
+    type: choice
+    name: { en: Size, fr: Format }
+    values:
+      - { id: regular, name: { en: Regular, fr: Standard }, scale: 1.0 }
+      - { id: tall, name: { en: Tall, fr: Grand }, scale: 1.25 }
+placement:
+  mount: surface

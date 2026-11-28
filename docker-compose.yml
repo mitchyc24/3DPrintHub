@@ -1,0 +1,29 @@
+# Strata & Co. — local and single-server setup.
+#
+#   docker compose run --rm pipeline build     build the catalog into ./build/catalog
+#   docker compose up --build web              run the storefront on http://localhost:3000
+#
+# The storefront image bakes in whatever is in ./build/catalog at build time,
+# so run the pipeline first.
+
+services:
+  pipeline:
+    build:
+      context: .
+      dockerfile: pipeline/Dockerfile
+    volumes:
+      - ./catalog:/repo/catalog
+      - ./build:/repo/build
+    working_dir: /repo
+    profiles: [tools]
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      # Set this to serve models and images from object storage instead of the image.
+      CATALOG_URL: ${CATALOG_URL:-}
+    restart: unless-stopped

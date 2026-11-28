@@ -1,0 +1,6 @@
+# Model files are binary. They are stored as ordinary git files for now; if the catalog grows
+# large, move them to Git LFS (see README).
+*.3mf binary
+*.glb binary
+*.stl binary
+*.step binary

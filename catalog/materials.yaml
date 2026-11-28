@@ -1,0 +1,35 @@
+# Materials and colours offered in the store.
+# cost_per_kg values are PLACEHOLDERS in CAD — replace with what you actually pay.
+
+materials:
+  - id: pla
+    name: { en: Matte PLA, fr: PLA mat }
+    description:
+      en: Plant-based, with a soft matte surface. Best for decorative pieces kept indoors.
+      fr: D'origine végétale, au fini mat et doux. Idéal pour les objets décoratifs d'intérieur.
+    slicer_type: PLA
+    density_g_cm3: 1.24
+    cost_per_kg: 32.00
+    nozzle_temp_c: 215
+    bed_temp_c: 60
+    colours:
+      - { id: chalk,    name: { en: Chalk,    fr: Craie },    hex: "#ECE8E1" }
+      - { id: sand,     name: { en: Sand,     fr: Sable },    hex: "#CBB79C" }
+      - { id: clay,     name: { en: Clay,     fr: Argile },   hex: "#A8644A" }
+      - { id: moss,     name: { en: Moss,     fr: Mousse },   hex: "#5F6B4E" }
+      - { id: charcoal, name: { en: Charcoal, fr: Charbon },  hex: "#2F2F31" }
+
+  - id: petg
+    name: { en: PETG, fr: PETG }
+    description:
+      en: Tougher and water-resistant, with a gentle sheen. Suited to pieces that get handled or wet.
+      fr: Plus résistant et étanche, légèrement satiné. Convient aux objets manipulés ou exposés à l'eau.
+    slicer_type: PETG
+    density_g_cm3: 1.27
+    cost_per_kg: 36.00
+    nozzle_temp_c: 240
+    bed_temp_c: 80
+    colours:
+      - { id: chalk,    name: { en: Chalk,    fr: Craie },    hex: "#E9E7E2" }
+      - { id: smoke,    name: { en: Smoke,    fr: Fumée },    hex: "#6E7175" }
+      - { id: charcoal, name: { en: Charcoal, fr: Charbon },  hex: "#2B2B2D" }

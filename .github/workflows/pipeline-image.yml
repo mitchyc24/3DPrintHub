@@ -1,0 +1,29 @@
+name: Pipeline image
+
+# Checks that the catalog pipeline's container image builds and can build the catalog.
+# Only runs when something the image depends on changes.
+on:
+  push:
+    paths:
+      - pipeline/Dockerfile
+      - pipeline/pyproject.toml
+      - pipeline/uv.lock
+      - pipeline/render/package.json
+      - pnpm-lock.yaml
+      - .dockerignore
+      - docker-compose.yml
+      - .github/workflows/pipeline-image.yml
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Build image
+        run: docker compose build pipeline
+      - name: Build the catalog inside the image
+        run: docker compose run --rm pipeline build --require-slicer
+      - name: Confirm output
+        run: test -s build/catalog/catalog.json && ls -R build/catalog

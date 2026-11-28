@@ -1,0 +1,17 @@
+id: contour-coaster
+status: active
+name:
+  en: Contour Coaster
+  fr: Sous-verre Contour
+description:
+  en: Concentric contour lines, like a small topographic map, keep a glass steady and lift it off the table.
+  fr: Des courbes de niveau concentriques, comme une petite carte topographique, stabilisent le verre et le surélèvent de la table.
+category: table
+tags: [coaster, dining]
+license: original
+source: source/contour-coaster.3mf
+materials: [petg, pla]
+print:
+  infill_percent: 25
+placement:
+  mount: surface

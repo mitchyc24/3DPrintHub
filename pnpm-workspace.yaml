@@ -1,0 +1,6 @@
+packages:
+  - apps/*
+  - pipeline/render
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
